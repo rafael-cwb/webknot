@@ -9,14 +9,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (isFormValid) {
 			console.log('Form valid, sending data.');
 			salvarUsuario();
-			//window.location.href = "index.html";
+			// window.location.href = "index.html";
 		} else {
 			console.log('Form invalid, please check the fields.');
 		}
 	});
 });
 
-function validateFullName(){
+function validateFullName() {
 	const fullName = document.getElementById('fullName').value.trim();
 	if (fullName.length < 2) {
 		document.getElementById('nameError').textContent = 'Full name must be at least 2 characters long.';
@@ -25,10 +25,8 @@ function validateFullName(){
 	return true;
 }
 
-function validateEmail(){
+function validateEmail() {
 	const email = document.getElementById('email').value.trim();
-
-	// regex for email validation (eu totalmente fiz isso de cabeça)
 	const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 	if (!emailRegex.test(email)) {
 		document.getElementById('emailError').textContent = 'Please enter a valid email address.';
@@ -37,18 +35,18 @@ function validateEmail(){
 	return true;
 }
 
-function validatePsswd(){
+function validatePsswd() {
 	const password = document.getElementById('password').value.trim();
 	const passwordRepeat = document.getElementById('password_repeat').value.trim();
 
 	if (password.length < 12) {
 		document.getElementById('passwordError').textContent = 'Password must be at least 12 characters long.';
 		return false;
-	} 
-	if(password != passwordRepeat){
-			document.getElementById('passwordError2').textContent = 'Password must match.';
-			return false;
-		}
+	}
+	if (password !== passwordRepeat) {
+		document.getElementById('passwordError2').textContent = 'Passwords must match.';
+		return false;
+	}
 	return true;
 }
 
@@ -61,17 +59,41 @@ function validateForm() {
 	return isValidName && isValidEmail && isValidPsswd;
 }
 
-async function salvarUsuario(){
-	var form = document.getElementById('signupForm');
-	var dados = new FormData(form);
+async function salvarUsuario() {
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
 
-	var promise = await fetch("database/index.php", {
-		method: "POST",
-		body: dados
-	})
+    try {
+        // ✅ Caminho correto para o arquivo signup.php
+        const response = await fetch('database/api/signup.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                fullName,
+                email,
+                password
+            })
+        });
 
-	console.log(promise);
+        // ✅ Verificar se a resposta é JSON válido
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            throw new Error("Resposta não é JSON válido");
+        }
 
-	var resultado = await promise.json();
-	console.log(resultado);
+        const resultado = await response.json();
+        console.log(resultado);
+
+        if (resultado.success) {
+            alert("Usuário cadastrado com sucesso!");
+            window.location.href = "signin.html";
+        } else {
+            alert("Erro ao cadastrar: " + (resultado.message || "Verifique os dados."));
+        }
+
+    } catch (error) {
+        console.error("Erro ao salvar usuário:", error);
+        alert("Ocorreu um erro ao conectar com o servidor.");
+    }
 }

@@ -22,7 +22,7 @@ async function gerarLink() {
 
 	try {
 		// Chama a API para criar o link
-		const response = await fetch('api/links.php', {
+		const response = await fetch('api/listarLinksUsuario.php', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json'

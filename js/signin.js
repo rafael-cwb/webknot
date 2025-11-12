@@ -1,20 +1,39 @@
 document.addEventListener('DOMContentLoaded', () => {
-	const form = document.getElementById('signinForm');
+    const form = document.getElementById('signinForm');
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
 
-	form.addEventListener('submit', function(event) {
-		event.preventDefault();
-
-		const isFormValid = validateForm();
-
-		if (isFormValid) {
-			console.log('Form valid, sending data.');
-			window.location.href = "index.html";
-		} else {
-			console.log('Form invalid, please check the fields.');
-		}
-	});
+        const isFormValid = validateForm();
+        if (isFormValid) {
+            await fazerLogin();
+        }
+    });
 });
 
+async function fazerLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    try {
+        const response = await fetch('database/api/login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        const resultado = await response.json();
+
+        if (resultado.success) {
+            alert('Login realizado com sucesso!');
+            window.location.href = 'dashboard.html';
+        } else {
+            alert('Erro: ' + resultado.message);
+        }
+    } catch (error) {
+        console.error('Erro ao fazer login:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
 
 function validateEmail(){
 	const email = document.getElementById('email').value.trim();

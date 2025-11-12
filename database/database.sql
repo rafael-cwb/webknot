@@ -1,3 +1,5 @@
+-- CREATE DATABASE WebKnot; USE webknot;
+
 CREATE TABLE Usuario (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
@@ -18,8 +20,7 @@ CREATE TABLE Link (
     data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_expiracao DATETIME NULL,
     
-    CONSTRAINT fk_link_usuario FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario),
-    CONSTRAINT fk_link_sessao FOREIGN KEY (id_sessao) REFERENCES Sessao(id_sessao)
+    CONSTRAINT fk_link_usuario FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario)
 );
 
 -- Criação da tabela de Tags, com propriedade do usuário
